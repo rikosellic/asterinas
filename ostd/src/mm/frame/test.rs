@@ -569,8 +569,9 @@ mod frame_ref {
         assert_eq!(frame_from_raw.paddr(), ptr);
         assert_eq!(frame_from_raw.meta().value, init_val);
 
-        // References the frame from raw pointer
-        let frame_ref: FrameRef<MockUFrameMeta> = unsafe { Frame::raw_as_ref(raw_ptr.cast()) };
+        let borrowed_ptr = Frame::<MockUFrameMeta>::ref_as_raw(frame_from_raw.borrow());
+        // SAFETY: `frame_from_raw` keeps the frame alive.
+        let frame_ref = unsafe { Frame::raw_as_ref(borrowed_ptr) };
         assert_eq!(frame_ref.paddr(), ptr);
     }
 }
